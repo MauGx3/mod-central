@@ -13,15 +13,17 @@ function Choice<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset className="choice">
-      <legend>{legend}</legend>
+    <div className="choice" role="radiogroup" aria-labelledby={`choice-${legend}`}>
+      <span id={`choice-${legend}`} className="choice-name">
+        {legend}
+      </span>
       {options.map(([option, label]) => (
         <label key={option}>
           <input type="radio" name={legend} checked={value === option} onChange={() => onChange(option)} />
-          <span>{label}</span>
+          <span className="segment">{label}</span>
         </label>
       ))}
-    </fieldset>
+    </div>
   );
 }
 

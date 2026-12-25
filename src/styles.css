@@ -104,11 +104,11 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
 .toolbar { justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--line); }
 .actions { display: flex; gap: 6px; }
 .viewbar { flex-wrap: wrap; border-bottom: 1px solid var(--line); }
-.choice { display: flex; align-items: center; margin: 0; padding: 0; border: 0; }
-.choice legend { float: left; margin-right: 7px; color: var(--muted); }
+.choice { display: flex; align-items: center; }
+.choice-name { margin-right: 7px; color: var(--muted); }
 .choice label { position: relative; }
 .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.choice span {
+.segment {
   display: block;
   padding: 2px 9px;
   background: var(--surface);
@@ -116,10 +116,10 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
   margin-left: -1px;
   pointer-events: none;
 }
-.choice label:first-of-type span { border-radius: 5px 0 0 5px; }
-.choice label:last-of-type span { border-radius: 0 5px 5px 0; }
-.choice input:checked + span { position: relative; background: var(--selected); border-color: var(--accent); font-weight: 600; }
-.choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice label:first-of-type .segment { border-radius: 5px 0 0 5px; }
+.choice label:last-of-type .segment { border-radius: 0 5px 5px 0; }
+.choice input:checked + .segment { position: relative; background: var(--selected); border-color: var(--accent); font-weight: 600; }
+.choice input:focus-visible + .segment { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sections-menu { position: relative; margin-left: auto; }
 .panel {
   position: absolute;

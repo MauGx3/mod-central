@@ -30,6 +30,9 @@
     "active": true,
     "targets": ["deb", "appimage", "nsis", "dmg"],
     "category": "Utility",
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "shortDescription": "Lists installed games and links to their mods",
     "icon": [
       "icons/32x32.png",

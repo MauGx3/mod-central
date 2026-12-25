@@ -164,3 +164,20 @@ test("accepts the characters Nexus domain names use, and no URL-unsafe ones", ()
     assert.match(check(game({ nexusDomain: domain })), /nexusDomain/, domain);
   }
 });
+
+test("rejects downloads next to an invalid escape, more file types and archive parts", () => {
+  const paths = ["a%FF%2Ezip", "%FF/a%2Ezip", "a%2Ezip%FF", "a.zip%C2%A0", "a%FF%252Ezip", "a.apk", "a.run",
+    "a.scr", "a.vpk", "a.mrpack", "a.7z.001", "a.zip.002", "a.r00", "a.z01", "a.part1.rar"];
+  for (const path of paths) {
+    assert.match(check(urlAt(`https://e.org/${path}`)), /direct file download/, path);
+  }
+});
+
+test("rejects empty host labels and reserved suffixes", () => {
+  const hosts = ["a..org", ".example.org", "example.org.", "a.local", "a.internal", "a.lan", "a.test",
+    "a.home.arpa", "a.localhost", "a.invalid", "a.example", "a.local."];
+  for (const host of hosts) {
+    assert.match(check(urlAt(`https://${host}/`)), /public domain name/, host);
+  }
+  assert.equal(check(urlAt("https://test.org/")), "");
+});

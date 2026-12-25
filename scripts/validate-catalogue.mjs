@@ -5,7 +5,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const GAME_KEYS = ["name", "aliases", "steamAppIds", "gogIds", "epicIds", "nexusDomain", "sites", "standoutMods"];
 const ID_KEYS = ["steamAppIds", "gogIds", "epicIds"];
 const DOWNLOAD =
-  /\.(zip|7z|rar|gz|bz2|xz|zst|tgz|tbz2|txz|tar(\.[a-z0-9]+)?|exe|msix|msi|bat|cmd|ps1|sh|rpm|deb|dmg|pkg|appimage|jar|iso)$/i;
+  /\.(zip|7z|rar|gz|bz2|xz|zst|tgz|tbz2|txz|tar(\.[a-z0-9]+)?|exe|msix|msi|bat|cmd|ps1|sh|rpm|deb|dmg|pkg|appimage|jar|iso|apk|run|scr|vpk|mrpack|[rz]\d{2,3}|(zip|7z|rar)\.\d+)$/i;
+// Domain suffixes that are reserved or only resolve on a local network.
+const RESERVED = /(^|\.)(local|internal|lan|test|home\.arpa|localhost|invalid|example)$/;
 // Control, format (bidi, zero-width) and other invisible characters.
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
 // The characters that appear in Nexus Mods domain names, all safe in a URL path.
@@ -25,16 +27,11 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 const isText = (value) => typeof value === "string" && value.trim() === value && value !== "";
 
 function decode(text) {
-  // Repeats so that double encoding such as %252E is also seen. Bad escapes are left as they are.
+  // One ASCII escape at a time, so that an invalid byte next to it cannot stop the decoding.
+  // Repeats so that double encoding such as %252E is also seen.
   let current = text;
   for (;;) {
-    const next = current.replace(/(%[0-9a-f]{2})+/gi, (run) => {
-      try {
-        return decodeURIComponent(run);
-      } catch {
-        return run;
-      }
-    });
+    const next = current.replace(/%([0-7][0-9a-f])/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
     if (next === current) return current;
     current = next;
   }
@@ -44,7 +41,7 @@ function isDownload(url) {
   const parts = [url.pathname, ...[...url.searchParams].flat()];
   return parts
     .flatMap((part) => decode(part).split(/[/\\?#&=;]/))
-    .some((segment) => DOWNLOAD.test(segment.replace(/[\s.\0]+$/u, "")));
+    .some((segment) => DOWNLOAD.test(segment.replace(/(%[89a-f][0-9a-f]|[\s.\0])+$/iu, "")));
 }
 
 /** Returns the parsed URL, or undefined if it cannot be parsed. */
@@ -65,13 +62,14 @@ function checkUrl(value, where, errors) {
   const authority = value.slice("https://".length).split(/[/\\?#]/)[0];
   if (authority.includes("@")) errors.push(`${where}: URL must not contain credentials`);
   if (/:\d*$/.test(authority)) errors.push(`${where}: URL must not have a port`);
-  const host = url.hostname.replace(/\.+$/, "");
+  const host = url.hostname;
   const labels = host.split(".");
   if (
     host.startsWith("[") ||
     /^[\d.]+$/.test(host) ||
     labels.length < 2 ||
-    labels.at(-1) === "localhost" ||
+    labels.includes("") ||
+    RESERVED.test(host.replace(/\.+$/, "")) ||
     labels.some((label) => label.startsWith("xn--"))
   ) {
     errors.push(`${where}: URL host must be a public domain name`);

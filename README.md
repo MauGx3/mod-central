@@ -24,7 +24,7 @@ You can also add and remove games by hand.
 
 ## Builds
 
-Builds are unsigned for now. Windows and macOS may warn you, or block the app until you allow it.
+Builds are unsigned for now (the macOS build has only an ad-hoc signature). Windows may warn you before running the app. On macOS you must allow it in System Settings, under Privacy & Security.
 
 ## Development
 

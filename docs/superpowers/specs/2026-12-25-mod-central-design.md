@@ -26,4 +26,4 @@ A desktop app for Windows, Linux and macOS that finds installed games and shows 
 - Qt: native feel, but slower UI work and heavier packaging.
 
 ## Limits
-ModDB has no public lookup we found, so its links are hand-checked or searches. Builds are unsigned until certificates exist. The remote catalogue works only once the repo is public; until then the built-in copy is used.
+ModDB has no public lookup we found, so its links are hand-checked or searches. Builds are unsigned until certificates exist. The remote catalogue works once it is on `main`; until then the built-in copy is used.

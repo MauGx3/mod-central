@@ -7,8 +7,75 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+
 jobs:
+  # Creates the one draft release that every build job uploads to.
+  prepare:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the tag against the manifests
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/check-release-version.mjs "$TAG"
+      - name: Create or reuse the draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=false
+          if [[ "$TAG" == *-* ]]; then prerelease=true; fi
+
+          # Drafts can't be fetched by tag, so search the list.
+          found=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.tag_name == env.TAG) | "\(.id) \(.draft)"')
+          if [[ "$found" == *" false"* ]]; then
+            echo "::error::A published release already exists for this tag."
+            exit 1
+          fi
+
+          if [[ -n "$found" ]]; then
+            id=$(head -n 1 <<< "$found" | cut -d ' ' -f 1)
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
+              -f tag_name="$TAG" -F prerelease="$prerelease" --silent
+          else
+            {
+              echo "Lists your installed games and links to where you can find mods for them."
+              echo
+              if [[ "$prerelease" == true ]]; then
+                echo "**Beta: tested with made-up launcher data. Please report missing or wrongly linked games.**"
+                echo
+              fi
+              cat <<'NOTES'
+          ## Which file to download
+
+          - Windows (64-bit): the file ending in `-setup.exe`
+          - macOS (Apple silicon and Intel): the `.dmg`
+          - Linux (64-bit): the `.deb` for Debian and Ubuntu, otherwise the `.AppImage`
+
+          ## These builds are unsigned
+
+          - Windows: if SmartScreen stops the installer, choose **More info**, then **Run anyway**.
+          - macOS: open the app once, then allow it in **System Settings > Privacy & Security**.
+          NOTES
+            } > notes.md
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$TAG" -f name="Mod Central $TAG" -F body=@notes.md \
+              -F draft=true -F prerelease="$prerelease" --jq .id)
+          fi
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+
   release:
+    needs: prepare
     permissions:
       contents: write
     strategy:
@@ -44,8 +111,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: Mod Central ${{ github.ref_name }}
-          releaseBody: Unsigned builds. Your system may warn you before the first run.
-          releaseDraft: true
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          # The app has no updater, so there is no latest.json to publish.
+          uploadUpdaterJson: false
           args: ${{ matrix.args }}

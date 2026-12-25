@@ -1,0 +1,39 @@
+name: Suggest a mod
+description: Suggest a mod or a mod page for the catalogue
+title: "Suggest a mod: "
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: The game's name, and its Steam, GOG or Epic page if you have it.
+    validations:
+      required: true
+  - type: input
+    id: mod
+    attributes:
+      label: Mod or mod site
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Official page
+      description: The project's own site or its mod page. No direct file links.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What it does
+      description: One plain sentence. Say if it is not released yet.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Check
+      options:
+        - label: This is a legitimate project and the link does not point to pirated content.
+          required: true

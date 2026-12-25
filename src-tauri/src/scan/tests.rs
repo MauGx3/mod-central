@@ -388,7 +388,10 @@ fn database(root: &Path, rows: &str) {
 fn lutris_reads_installed_non_steam_games() {
     let base = TempDir::new().unwrap();
     // Characters that need escaping in a database address.
-    let root = base.path().join("a #?% ü");
+    // Windows file names cannot hold "?".
+    let root = base
+        .path()
+        .join(if cfg!(windows) { "a #% ü" } else { "a #?% ü" });
     database(
         &root,
         "('Éxito','exito','wine','/g/e',1,'gog'), ('Gone','gone','wine','',0,NULL),

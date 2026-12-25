@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SECTION_NAMES, type Prefs } from "./prefs";
 
 function Choice<T extends string>({
@@ -28,6 +28,7 @@ function Choice<T extends string>({
 export function ViewBar({ prefs, onChange }: { prefs: Prefs; onChange: (prefs: Prefs) => void }) {
   const [open, setOpen] = useState(false);
   const { sections } = prefs;
+  const toggle = useRef<HTMLButtonElement>(null);
 
   function move(from: number, by: number) {
     const next = [...sections];
@@ -57,8 +58,15 @@ export function ViewBar({ prefs, onChange }: { prefs: Prefs; onChange: (prefs: P
         ]}
         onChange={(density) => onChange({ ...prefs, density })}
       />
-      <div className="sections-menu" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
-        <button aria-expanded={open} aria-controls="sections-panel" onClick={() => setOpen(!open)}>
+      <div
+        className="sections-menu"
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || !open) return;
+          setOpen(false);
+          toggle.current?.focus();
+        }}
+      >
+        <button ref={toggle} aria-expanded={open} aria-controls="sections-panel" onClick={() => setOpen(!open)}>
           Sections
         </button>
         {open && (

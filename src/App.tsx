@@ -18,6 +18,20 @@ export default function App() {
   const opener = useRef<HTMLElement | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const started = useRef(false);
+  const dialogOpen = useRef(false);
+  const searchBox = useRef<HTMLInputElement>(null);
+  const focusNext = useRef<(() => HTMLElement | null) | null>(null);
+
+  // Moves focus once the control that had it is gone, and after buttons are enabled again.
+  useEffect(() => {
+    if (!focusNext.current || busy.change) return;
+    const target = focusNext.current();
+    focusNext.current = null;
+    // Leave it alone if the person has already moved somewhere else.
+    // A closed dialog can still hold focus until it is removed.
+    const at = document.activeElement;
+    if (!at || at === document.body || at.closest("dialog")) target?.focus();
+  });
 
   useEffect(() => {
     if (started.current) return;
@@ -63,35 +77,52 @@ export default function App() {
 
   function startAdding() {
     opener.current = document.activeElement as HTMLElement;
+    dialogOpen.current = true;
     setAdding(true);
   }
 
   function stopAdding() {
+    dialogOpen.current = false;
+    focusNext.current = () => (opener.current?.isConnected ? opener.current : addButton.current);
     setAdding(false);
-    const back = opener.current?.isConnected ? opener.current : addButton.current;
-    // Wait for the dialog to leave the page before moving focus.
-    queueMicrotask(() => back?.focus());
   }
 
   async function add(name: string) {
     const before = new Set(entries.map((e) => e.game.id));
-    const result = await mutate("add_game", { name });
-    const added = result.entries.find((e) => !before.has(e.game.id));
+    setFailure(null);
+    let result;
+    try {
+      result = await mutate("add_game", { name });
+    } catch (error) {
+      // Nobody is left to read it in the dialog if that was closed while saving.
+      if (!dialogOpen.current) {
+        setFailure({ message: `Could not add ${name}. ${error}`, retry: () => void add(name).catch(() => {}) });
+      }
+      throw error;
+    }
+    // A scan may have found other games meanwhile, so match what was typed.
+    const manual = result.entries.filter((e) => e.game.store === "manual" && e.game.name === name);
+    const added = manual.find((e) => !before.has(e.game.id)) ?? manual[0];
     if (added) setSelectedId(added.game.id);
     setQuery("");
     setStatus(`Added ${name}.`);
   }
 
+  const row = (id: string | null) =>
+    [...document.querySelectorAll<HTMLElement>("[role=option]")].find((r) => r.dataset.id === id) ?? null;
+  const tabbableRow = () => document.querySelector<HTMLElement>('[role=option][tabindex="0"]');
+
   async function remove(id: string, name: string) {
-    const index = entries.findIndex((e) => e.game.id === id);
-    const neighbour = (entries[index + 1] ?? entries[index - 1])?.game.id ?? null;
+    const index = visible.findIndex((e) => e.game.id === id);
+    const neighbour = (visible[index + 1] ?? visible[index - 1])?.game.id ?? null;
     setFailure(null);
     try {
       await mutate("remove_game", { id });
+      focusNext.current = () => row(neighbour) ?? addButton.current;
       setSelectedId((current) => (current === id ? neighbour : current));
       setStatus(`Removed ${name}.`);
-      addButton.current?.focus();
     } catch (error) {
+      focusNext.current = () => row(id) ?? addButton.current;
       setFailure({ message: `Could not remove the game. ${error}`, retry: () => void remove(id, name) });
     }
   }
@@ -124,7 +155,14 @@ export default function App() {
           <div role="alert" className="banner error">
             <span>{failure.message}</span>
             <button onClick={failure.retry}>Try again</button>
-            <button onClick={() => setFailure(null)}>Dismiss</button>
+            <button
+              onClick={() => {
+                focusNext.current = () => tabbableRow() ?? searchBox.current ?? addButton.current;
+                setFailure(null);
+              }}
+            >
+              Dismiss
+            </button>
           </div>
         )}
         {!!library?.warnings.length && (
@@ -165,6 +203,7 @@ export default function App() {
           <div className="list-pane">
             <div className="search">
               <input
+                ref={searchBox}
                 type="search"
                 aria-label="Search games"
                 placeholder="Search games"
@@ -173,7 +212,10 @@ export default function App() {
                 onKeyDown={(e) => {
                   if (e.key !== "ArrowDown") return;
                   e.preventDefault();
-                  document.querySelector<HTMLElement>('[role=option][tabindex="0"]')?.focus();
+                  const target = tabbableRow();
+                  if (!target) return;
+                  setSelectedId(target.dataset.id!);
+                  target.focus();
                 }}
               />
               <p className="muted">{count}</p>
@@ -188,7 +230,14 @@ export default function App() {
             ) : (
               <div className="no-results">
                 <p>No games match this search.</p>
-                <button onClick={() => setQuery("")}>Clear search</button>
+                <button
+                  onClick={() => {
+                    setQuery("");
+                    searchBox.current?.focus();
+                  }}
+                >
+                  Clear search
+                </button>
               </div>
             )}
           </div>

@@ -309,3 +309,94 @@ test("falls back to default view settings for bad stored values", () => {
     ],
   });
 });
+
+const openDialog = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name: "Add game" }));
+  const dialog = screen.getByRole("dialog");
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: name } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Add game" }));
+  return dialog;
+};
+
+test("names games without confirmed pages and games added by hand", async () => {
+  await start();
+  const row = screen.getByRole("option", { name: /Zed/ });
+  expect(row.textContent).toContain("no confirmed links");
+  expect(row.textContent).toContain("Added by you");
+});
+
+test("selects on the way down from search and steps from the focused row", async () => {
+  await start();
+  const box = screen.getByRole("searchbox");
+  fireEvent.change(box, { target: { value: "e" } });
+  await waitFor(() => expect(options()).toHaveLength(2));
+  fireEvent.keyDown(box, { key: "ArrowDown" });
+  expect(title()).toBe("Obscure Game");
+  expect(document.activeElement).toBe(selected());
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+  expect(title()).toBe("Zed");
+  options()[0].focus();
+  fireEvent.keyDown(options()[0], { key: "Enter" });
+  expect(title()).toBe("Obscure Game");
+});
+
+test("focuses the next game after removing one, else the previous or Add game", async () => {
+  const two = library([entry("A", [], "manual"), entry("B", [], "manual")]);
+  let current = two;
+  handlers.get_library = handlers.refresh_lists = () => current;
+  handlers.remove_game = ({ id }) => (current = library(current.entries.filter((e) => e.game.id !== id)));
+  await start();
+  const remove = () => {
+    const button = screen.getByRole("button", { name: "Remove game" });
+    button.focus();
+    fireEvent.click(button);
+  };
+  remove();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("option", { name: /B/ })));
+  remove();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getAllByRole("button", { name: "Add game" })[0]));
+});
+
+test("keeps focus somewhere useful after Escape, Dismiss and Clear search", async () => {
+  await start();
+  const sections = screen.getByRole("button", { name: "Sections" });
+  fireEvent.click(sections);
+  const box = screen.getByRole("checkbox", { name: "Mod sites" });
+  box.focus();
+  fireEvent.keyDown(box, { key: "Escape" });
+  expect(document.activeElement).toBe(sections);
+
+  handlers.open_link = () => Promise.reject("No browser found");
+  fireEvent.click(screen.getByRole("button", { name: /^Open page: Fallout: London/ }));
+  const dismiss = await screen.findByRole("button", { name: "Dismiss" });
+  dismiss.focus();
+  fireEvent.click(dismiss);
+  expect(document.activeElement).toBe(selected());
+
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "qqqq" } });
+  const clear = await screen.findByRole("button", { name: "Clear search" });
+  clear.focus();
+  fireEvent.click(clear);
+  expect(document.activeElement).toBe(search);
+});
+
+test("selects the game that was added, not one a scan found meanwhile", async () => {
+  handlers.add_game = () => library([fallout, entry("Aardvark"), obscure, mine, entry("Doom", [], "manual")]);
+  await start();
+  openDialog("Doom");
+  await waitFor(() => expect(title()).toBe("Doom"));
+});
+
+test("shows a failure in the banner if the dialog was closed while saving", async () => {
+  let fail!: (reason: string) => void;
+  handlers.add_game = () => new Promise((_, reject) => (fail = reject));
+  await start();
+  const trigger = screen.getByRole("button", { name: "Add game" });
+  trigger.focus();
+  const dialog = openDialog("Doom");
+  act(() => (dialog as HTMLDialogElement).close());
+  await act(async () => fail("Disk full"));
+  expect(screen.getByRole("alert").textContent).toContain("Disk full");
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+});

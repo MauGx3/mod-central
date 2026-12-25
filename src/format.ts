@@ -1,6 +1,6 @@
 import type { InstalledGame, Store } from "./types";
 
-const STORES: Record<Store, string> = { steam: "Steam", gog: "GOG", epic: "Epic", lutris: "Lutris", manual: "Manual" };
+const STORES: Record<Store, string> = { steam: "Steam", gog: "GOG", epic: "Epic", lutris: "Lutris", manual: "Added by you" };
 
 export const storeLabel = (game: InstalledGame) =>
   game.launcher ? `${STORES[game.store]} (${game.launcher})` : STORES[game.store];

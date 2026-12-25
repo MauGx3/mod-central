@@ -17,7 +17,7 @@ const Row = memo(function Row({ entry, selected, tabbable }: { entry: GameEntry;
       <span className="store">{storeLabel(entry.game)}</span>
       <span className="pages">
         {pages || <span aria-hidden="true">–</span>}
-        <span className="sr-only"> confirmed {pages === 1 ? "link" : "links"}</span>
+        <span className="sr-only">{pages ? ` confirmed ${pages === 1 ? "link" : "links"}` : "no confirmed links"}</span>
       </span>
     </div>
   );
@@ -39,11 +39,18 @@ export function GameList({ entries, selectedId, onSelect }: Props) {
   }, [selectedIndex]);
 
   function onKeyDown(event: KeyboardEvent) {
-    const current = Math.max(selectedIndex, 0);
+    const row = (event.target as HTMLElement).closest<HTMLElement>("[role=option]");
+    if (!row) return;
+    // Step from the focused row, which a search can separate from the selected one.
+    const current = Array.prototype.indexOf.call(rows(), row);
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      return onSelect(row.dataset.id!);
+    }
     const to = { ArrowUp: current - 1, ArrowDown: current + 1, PageUp: current - 10, PageDown: current + 10, Home: 0, End: entries.length - 1 }[
       event.key
     ];
-    if (to === undefined || !entries.length) return;
+    if (to === undefined) return;
     event.preventDefault();
     const index = Math.min(Math.max(to, 0), entries.length - 1);
     onSelect(entries[index].game.id);

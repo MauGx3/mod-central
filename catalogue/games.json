@@ -463,6 +463,248 @@
       "nexusDomain": "hollowknight",
       "sites": [],
       "standoutMods": []
+    },
+    {
+      "name": "Resident Evil 4",
+      "aliases": [
+        "Resident Evil 4 (2023)"
+      ],
+      "steamAppIds": [
+        "2050650"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "residentevil42023",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Resident Evil 4",
+      "aliases": [
+        "Resident Evil 4 (2005)"
+      ],
+      "steamAppIds": [
+        "254700"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "residentevil4",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Dead Space",
+      "aliases": [
+        "Dead Space (2023)"
+      ],
+      "steamAppIds": [
+        "1693980"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "deadspace2023",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Dead Space",
+      "aliases": [
+        "Dead Space (2008)"
+      ],
+      "steamAppIds": [
+        "17470"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "deadspace",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Star Wars: Battlefront II",
+      "aliases": [
+        "Star Wars: Battlefront II (2017)"
+      ],
+      "steamAppIds": [
+        "1237950"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "starwarsbattlefront22017",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Star Wars: Battlefront II",
+      "aliases": [
+        "Star Wars: Battlefront II (Classic, 2005)"
+      ],
+      "steamAppIds": [
+        "6060"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "battlefront2",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Tomb Raider",
+      "aliases": [
+        "Tomb Raider (2013)",
+        "Tomb Raider Game of the Year"
+      ],
+      "steamAppIds": [
+        "203160"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "tombraider2013",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Prey",
+      "aliases": [
+        "Prey (2017)"
+      ],
+      "steamAppIds": [
+        "480490"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "prey2017",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "DOOM",
+      "aliases": [
+        "DOOM (2016)"
+      ],
+      "steamAppIds": [
+        "379720"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "doom",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Dark Souls II",
+      "aliases": [
+        "Dark Souls 2",
+        "Dark Souls II: Scholar of the First Sin"
+      ],
+      "steamAppIds": [
+        "236430",
+        "335300"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "darksouls2",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Dark Souls III",
+      "aliases": [
+        "Dark Souls 3"
+      ],
+      "steamAppIds": [
+        "374320"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "darksouls3",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Resident Evil 2",
+      "aliases": [
+        "Resident Evil 2 (2019)"
+      ],
+      "steamAppIds": [
+        "883710"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "residentevil22019",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Resident Evil 3",
+      "aliases": [
+        "Resident Evil 3 (2020)"
+      ],
+      "steamAppIds": [
+        "952060"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "residentevil32020",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Silent Hill 2",
+      "aliases": [
+        "Silent Hill 2 (2024)"
+      ],
+      "steamAppIds": [
+        "2124490"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "silenthill2",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "The Elder Scrolls IV: Oblivion Remastered",
+      "aliases": [
+        "Oblivion Remastered"
+      ],
+      "steamAppIds": [
+        "2623190"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "oblivionremastered",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "The Witcher",
+      "aliases": [
+        "The Witcher: Enhanced Edition Director's Cut"
+      ],
+      "steamAppIds": [
+        "20900"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "witcher",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "The Witcher 2: Assassins of Kings",
+      "aliases": [
+        "The Witcher 2",
+        "The Witcher 2: Assassins of Kings Enhanced Edition"
+      ],
+      "steamAppIds": [
+        "20920"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "witcher2",
+      "sites": [],
+      "standoutMods": []
     }
   ]
 }

@@ -60,9 +60,18 @@ test("rejects direct file downloads", () => {
   }
 });
 
-test("rejects repeated names, aliases, ids and Nexus domains", () => {
-  assert.match(check(game(), other({ name: "EXAMPLE" })), /name "EXAMPLE" is used twice/);
-  assert.match(check(game(), other({ aliases: ["Example"] })), /used twice/);
+test("allows a shared name only when every entry sharing it has a store id", () => {
+  assert.equal(check(game(), other({ name: "Example" })), "");
+  assert.equal(check(game(), other({ name: "Example", steamAppIds: [], gogIds: ["5"] })), "");
+  const bare = other({ name: "Example", steamAppIds: [] });
+  assert.match(check(game(), bare), /name "Example" is used twice/);
+  assert.match(check(bare, game()), /name "Example" is used twice/);
+  const third = other({ name: "Example", steamAppIds: ["12"], nexusDomain: "third" });
+  assert.match(check(game(), bare, third), /used twice/);
+  assert.match(check(game({ aliases: ["example"] })), /used twice/);
+});
+
+test("rejects repeated ids and Nexus domains", () => {
   assert.match(check(game(), other({ steamAppIds: ["10"] })), /id 10 is used twice/);
   assert.match(check(game(), other({ nexusDomain: "example" })), /"example" is used twice/);
 });

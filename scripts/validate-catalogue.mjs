@@ -156,7 +156,8 @@ export function validate(catalogue) {
     return errors;
   }
 
-  const names = new Set();
+  // For each name, whether every entry using it so far has a store id to tell it apart.
+  const names = new Map();
   const ids = new Set();
   const domains = new Set();
   const claim = (set, key, message) => {
@@ -176,8 +177,16 @@ export function validate(catalogue) {
     if (!Array.isArray(game.aliases) || !game.aliases.every(isText)) {
       errors.push(`${where}.aliases: must be a list of non-empty text`);
     }
+    const hasStoreId = ID_KEYS.some((key) => Array.isArray(game[key]) && game[key].length > 0);
+    const own = new Set();
     for (const name of [game.name, ...(Array.isArray(game.aliases) ? game.aliases : [])]) {
-      if (isText(name)) claim(names, name.toLowerCase(), `${where}: name "${name}" is used twice`);
+      if (!isText(name)) continue;
+      const key = name.toLowerCase();
+      if (own.has(key) || (names.has(key) && !(hasStoreId && names.get(key)))) {
+        errors.push(`${where}: name "${name}" is used twice`);
+      }
+      own.add(key);
+      names.set(key, hasStoreId && (names.get(key) ?? true));
     }
 
     for (const key of ID_KEYS) {

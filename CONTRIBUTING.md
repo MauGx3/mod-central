@@ -51,6 +51,8 @@ To add a site, add its name and hosts to `SITES` in `scripts/validate-catalogue.
 
 Editions with their own Steam app id and mods, such as Skyrim and Skyrim Special Edition, are separate entries.
 
+Store ids must be unique. Two entries may share a name or alias, such as a game and its remake, only if every entry sharing it has at least one store id.
+
 ## Check your change
 
 ```sh

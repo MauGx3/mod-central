@@ -15,6 +15,8 @@ type Fetch = Box<dyn Fn(&str) -> Result<Vec<u8>, String> + Send + Sync>;
 struct State {
     scan: Option<ScanResult>,
     message: Option<String>,
+    /// Damaged files found since the last rescan.
+    damaged: Vec<ScanWarning>,
 }
 
 /// What the commands share. Scanning and fetching are injected for tests.
@@ -51,22 +53,27 @@ impl Core {
         self.dir.join("manual.json")
     }
 
+    /// Reads the added games, remembering any damage found on the way.
+    fn added(&self, state: &mut State) -> Result<Vec<InstalledGame>, String> {
+        let (games, warning) = manual::load(&self.manual_path())?;
+        state.damaged.extend(warning);
+        Ok(games)
+    }
+
     /// Builds the library from the cached scan, scanning first if there is none.
-    fn library(&self, state: &mut State, moved: Option<ScanWarning>) -> Library {
+    fn library(&self, state: &mut State) -> Library {
+        let added = self.added(state);
         let scan = state.scan.get_or_insert_with(|| (self.scan)());
         let mut games = scan.games.clone();
         let mut warnings = scan.warnings.clone();
-        warnings.extend(moved);
-        match manual::load(&self.manual_path()) {
-            Ok((added, warning)) => {
-                games.extend(added);
-                warnings.extend(warning);
-            }
+        match added {
+            Ok(added) => games.extend(added),
             Err(message) => warnings.push(ScanWarning {
                 source: "Added games".to_string(),
                 message,
             }),
         }
+        warnings.extend(state.damaged.clone());
 
         let mut seen = HashSet::new();
         games.retain(|game: &InstalledGame| match &game.store_id {
@@ -97,7 +104,8 @@ impl Core {
     pub fn get_library(&self) -> Result<Library, String> {
         let mut state = lock(&self.state);
         state.scan = None;
-        Ok(self.library(&mut state, None))
+        state.damaged.clear();
+        Ok(self.library(&mut state))
     }
 
     pub fn refresh_lists(&self, force: bool) -> Result<Library, String> {
@@ -105,19 +113,23 @@ impl Core {
         let message = lists::refresh(&self.dir, force, &self.fetch);
         let mut state = lock(&self.state);
         state.message = message;
-        Ok(self.library(&mut state, None))
+        Ok(self.library(&mut state))
     }
 
     pub fn add_game(&self, name: String) -> Result<Library, String> {
         let mut state = lock(&self.state);
-        let moved = manual::add(&self.manual_path(), &name)?;
-        Ok(self.library(&mut state, moved))
+        // Read first, so damage is remembered even if the change fails.
+        let _ = self.added(&mut state);
+        manual::add(&self.manual_path(), &name)?;
+        Ok(self.library(&mut state))
     }
 
     pub fn remove_game(&self, id: &str) -> Result<Library, String> {
         let mut state = lock(&self.state);
-        let moved = manual::remove(&self.manual_path(), id)?;
-        Ok(self.library(&mut state, moved))
+        // Read first, so damage is remembered even if the change fails.
+        let _ = self.added(&mut state);
+        manual::remove(&self.manual_path(), id)?;
+        Ok(self.library(&mut state))
     }
 }
 
@@ -268,5 +280,28 @@ mod tests {
         assert!(check_link("http://www.moddb.com").is_err());
         assert!(check_link("https://me@moddb.com").is_err());
         assert!(check_link("file:///tmp/x").is_err());
+    }
+
+    #[test]
+    fn damaged_file_warning_lasts_until_the_next_rescan() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("manual.json");
+        let core = core(dir.path(), Arc::default());
+        let warned = |library: Library| {
+            library
+                .warnings
+                .iter()
+                .filter(|w| w.source == "Added games")
+                .count()
+        };
+        std::fs::write(&path, "{oops").unwrap();
+        assert_eq!(warned(core.get_library().unwrap()), 1);
+        assert_eq!(warned(core.refresh_lists(false).unwrap()), 1);
+        assert_eq!(warned(core.add_game("Zed".into()).unwrap()), 1);
+        assert_eq!(warned(core.get_library().unwrap()), 0);
+        // Also kept when the command that found the damage fails.
+        std::fs::write(&path, "{oops").unwrap();
+        assert!(core.remove_game("manual:1").is_err());
+        assert_eq!(warned(core.refresh_lists(false).unwrap()), 1);
     }
 }

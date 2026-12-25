@@ -1,6 +1,6 @@
 //! Downloads and caches the two game lists.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -34,8 +34,8 @@ pub struct NexusIndex {
     games: HashMap<String, NexusGame>,
     /// Normalised name to domain keys, console entries left out.
     names: HashMap<String, Vec<String>>,
-    /// The same, with edition words removed.
-    stripped: HashMap<String, Vec<String>>,
+    /// Names that also appear with a year after them, as remakes do.
+    remakes: HashSet<String>,
 }
 
 impl NexusIndex {
@@ -48,13 +48,23 @@ impl NexusIndex {
         self.games.get(&domain.to_ascii_lowercase())
     }
 
+    /// Whether this normalised name, or its short form when the list lacks the
+    /// full one, could mean either a game or its remake.
+    pub fn is_ambiguous(&self, name: &str) -> bool {
+        let short = strip_edition(name).filter(|_| !self.names.contains_key(name));
+        self.remakes.contains(short.as_deref().unwrap_or(name))
+    }
+
     /// The one game with this normalised name, or else with this name once
-    /// edition words are removed. Never a guess between two.
+    /// edition words are removed from it. Never a guess between two.
     pub fn by_name(&self, name: &str) -> Option<&NexusGame> {
-        let domains = self.names.get(name).or_else(|| {
-            let short = strip_edition(name);
-            self.stripped.get(short.as_deref().unwrap_or(name))
-        })?;
+        if self.is_ambiguous(name) {
+            return None;
+        }
+        let domains = self
+            .names
+            .get(name)
+            .or_else(|| self.names.get(&strip_edition(name)?))?;
         match domains.as_slice() {
             [domain] => self.games.get(domain),
             _ => None,
@@ -71,6 +81,11 @@ impl NexusIndex {
             return;
         }
         let name = normalise(name);
+        if let Some((base, year)) = name.rsplit_once(' ') {
+            if is_year(year) {
+                self.remakes.insert(base.to_string());
+            }
+        }
         let console = name.split(' ').any(|word| {
             matches!(
                 word,
@@ -80,10 +95,14 @@ impl NexusIndex {
         if name.is_empty() || console {
             return;
         }
-        let short = strip_edition(&name).unwrap_or_else(|| name.clone());
-        self.names.entry(name).or_default().push(key.clone());
-        self.stripped.entry(short).or_default().push(key);
+        self.names.entry(name).or_default().push(key);
     }
+}
+
+fn is_year(word: &str) -> bool {
+    word.len() == 4
+        && (word.starts_with("19") || word.starts_with("20"))
+        && word.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// Reads the Nexus list, skipping malformed records.

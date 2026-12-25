@@ -46,10 +46,12 @@ pub fn strip_edition(normalised: &str) -> Option<String> {
     })
 }
 
-/// The catalogue entry for a game: by store id first, then by a unique name.
+/// The catalogue entry for a game: by store id first, then by a unique name
+/// that cannot also mean a remake.
 fn catalogue_entry<'a>(
     game: &InstalledGame,
     catalogue: &'a Catalogue,
+    nexus: &NexusIndex,
 ) -> Option<&'a CatalogueGame> {
     let by_id = game.store_id.as_ref().and_then(|id| {
         catalogue.games.iter().find(|entry| {
@@ -64,7 +66,7 @@ fn catalogue_entry<'a>(
     });
     by_id.or_else(|| {
         let name = normalise(&game.name);
-        if name.is_empty() {
+        if name.is_empty() || nexus.is_ambiguous(&name) {
             return None;
         }
         let mut named = catalogue.games.iter().filter(|entry| {
@@ -116,7 +118,7 @@ fn host(url: &str) -> String {
 }
 
 pub fn links_for(game: &InstalledGame, catalogue: &Catalogue, nexus: &NexusIndex) -> Vec<ModLink> {
-    let entry = catalogue_entry(game, catalogue);
+    let entry = catalogue_entry(game, catalogue, nexus);
     let mut links: Vec<ModLink> = entry
         .into_iter()
         .flat_map(|e| &e.standout_mods)
@@ -390,5 +392,91 @@ mod tests {
         assert!(confirmed(&links).contains(&"https://steamcommunity.com/app/220/workshop/"));
         let found = manual("Doom");
         assert_eq!(found[0].mod_count, Some(10));
+    }
+
+    fn remakes() -> NexusIndex {
+        nexus(&[
+            ("Resident Evil 4", "residentevil4", 10),
+            ("Resident Evil 4 (2023)", "residentevil42023", 20),
+            ("Prey", "prey", 10),
+            ("Prey 2017", "prey2017", 20),
+            (
+                "Stronghold Definitive Edition",
+                "strongholddefinitiveedition",
+                5,
+            ),
+        ])
+    }
+
+    fn catalogued(games: serde_json::Value) -> Catalogue {
+        let json = serde_json::json!({"version": 1, "games": games});
+        catalogue::parse(&serde_json::to_vec(&json).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn a_year_suffixed_twin_makes_the_name_ambiguous() {
+        for name in [
+            "Resident Evil 4",
+            "Prey",
+            "Prey GOTY",
+            "Resident Evil 4 Gold Edition",
+        ] {
+            let g = game(Store::Steam, Some("1"), name);
+            let links = links_for(&g, &Catalogue::default(), &remakes());
+            assert!(confirmed(&links).is_empty(), "{name}");
+        }
+        let g = game(Store::Manual, None, "Resident Evil 4 (2023)");
+        let links = links_for(&g, &Catalogue::default(), &remakes());
+        assert_eq!(
+            confirmed(&links),
+            ["https://www.nexusmods.com/residentevil42023"]
+        );
+    }
+
+    #[test]
+    fn nexus_names_keep_their_edition_words() {
+        let g = game(Store::Manual, None, "Stronghold");
+        let links = links_for(&g, &Catalogue::default(), &remakes());
+        assert!(confirmed(&links).is_empty());
+    }
+
+    #[test]
+    fn a_name_only_catalogue_match_adds_nothing_to_an_ambiguous_name() {
+        let catalogue = catalogued(serde_json::json!([{
+            "name": "Resident Evil 4", "steamAppIds": ["254700"],
+            "nexusDomain": "residentevil4",
+            "sites": [{"site": "S", "url": "https://s.example/"}],
+            "standoutMods": [{"name": "m", "description": "d", "url": "https://m.example/"}]
+        }]));
+        for (store, id) in [
+            (Store::Steam, Some("2050650")),
+            (Store::Gog, Some("7")),
+            (Store::Manual, None),
+        ] {
+            let links = links_for(&game(store, id, "Resident Evil 4"), &catalogue, &remakes());
+            assert!(
+                links.iter().all(|l| l.kind == LinkKind::Search),
+                "{store:?}"
+            );
+        }
+        let g = game(Store::Steam, Some("254700"), "Resident Evil 4");
+        let links = links_for(&g, &catalogue, &remakes());
+        assert!(confirmed(&links).contains(&"https://www.nexusmods.com/residentevil4"));
+    }
+
+    #[test]
+    fn catalogue_entries_may_share_a_name() {
+        let catalogue = catalogued(serde_json::json!([
+            {"name": "Dead Space", "steamAppIds": ["17470"], "nexusDomain": "deadspace"},
+            {"name": "Dead Space", "steamAppIds": ["1693980"], "nexusDomain": "deadspace2023"}
+        ]));
+        let none = NexusIndex::default();
+        for (id, domain) in [("17470", "deadspace"), ("1693980", "deadspace2023")] {
+            let g = game(Store::Steam, Some(id), "Dead Space");
+            let url = format!("https://www.nexusmods.com/{domain}");
+            assert_eq!(confirmed(&links_for(&g, &catalogue, &none)), [url.as_str()]);
+        }
+        let g = game(Store::Manual, None, "Dead Space");
+        assert!(confirmed(&links_for(&g, &catalogue, &none)).is_empty());
     }
 }

@@ -1,3 +1,5 @@
+use tauri::Manager;
+
 mod catalogue;
 mod commands;
 mod lists;
@@ -14,6 +16,11 @@ pub fn run() {
                 .open_js_links_on_click(false)
                 .build(),
         )
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            app.manage(commands::Core::new(dir, scan::scan_all, lists::download));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::get_library,
             commands::refresh_lists,

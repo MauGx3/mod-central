@@ -1,0 +1,468 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "name": "Fallout 4",
+      "aliases": [],
+      "steamAppIds": [
+        "377160"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "fallout4",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/fallout-4"
+        }
+      ],
+      "standoutMods": [
+        {
+          "name": "Fallout: London",
+          "description": "A free total conversion by Team FOLON, set in post-nuclear London.",
+          "url": "https://fallout4london.com/"
+        }
+      ]
+    },
+    {
+      "name": "Fallout: New Vegas",
+      "aliases": [],
+      "steamAppIds": [
+        "22380"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "newvegas",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/fallout-new-vegas"
+        }
+      ],
+      "standoutMods": [
+        {
+          "name": "Tale of Two Wastelands",
+          "description": "Combines Fallout 3 and Fallout: New Vegas into one game, so it needs both.",
+          "url": "https://taleoftwowastelands.com/"
+        }
+      ]
+    },
+    {
+      "name": "Fallout 3",
+      "aliases": [
+        "Fallout 3: Game of the Year Edition"
+      ],
+      "steamAppIds": [
+        "22300",
+        "22370"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "fallout3",
+      "sites": [],
+      "standoutMods": [
+        {
+          "name": "Tale of Two Wastelands",
+          "description": "Lets you play Fallout 3 inside Fallout: New Vegas, so it needs both games.",
+          "url": "https://taleoftwowastelands.com/"
+        }
+      ]
+    },
+    {
+      "name": "The Elder Scrolls V: Skyrim",
+      "aliases": [
+        "Skyrim"
+      ],
+      "steamAppIds": [
+        "72850"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "skyrim",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/skyrim"
+        },
+        {
+          "site": "Steam Workshop",
+          "url": "https://steamcommunity.com/app/72850/workshop/"
+        }
+      ],
+      "standoutMods": []
+    },
+    {
+      "name": "The Elder Scrolls V: Skyrim Special Edition",
+      "aliases": [
+        "Skyrim Special Edition"
+      ],
+      "steamAppIds": [
+        "489830"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "skyrimspecialedition",
+      "sites": [],
+      "standoutMods": [
+        {
+          "name": "Enderal: Forgotten Stories (Special Edition)",
+          "description": "A total conversion with its own world and story, listed on Steam as a separate free install.",
+          "url": "https://store.steampowered.com/app/976620/"
+        },
+        {
+          "name": "Skyblivion",
+          "description": "An unreleased volunteer remake of Oblivion in the Skyrim Special Edition engine.",
+          "url": "https://skyblivion.com/"
+        }
+      ]
+    },
+    {
+      "name": "The Elder Scrolls IV: Oblivion",
+      "aliases": [
+        "Oblivion",
+        "The Elder Scrolls IV: Oblivion Game of the Year Edition"
+      ],
+      "steamAppIds": [
+        "22330"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "oblivion",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/oblivion"
+        }
+      ],
+      "standoutMods": [
+        {
+          "name": "Skyblivion",
+          "description": "An unreleased volunteer remake of Oblivion in the Skyrim Special Edition engine.",
+          "url": "https://skyblivion.com/"
+        }
+      ]
+    },
+    {
+      "name": "The Elder Scrolls III: Morrowind",
+      "aliases": [
+        "Morrowind",
+        "The Elder Scrolls III: Morrowind Game of the Year Edition"
+      ],
+      "steamAppIds": [
+        "22320"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "morrowind",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/morrowind"
+        }
+      ],
+      "standoutMods": [
+        {
+          "name": "OpenMW",
+          "description": "An open-source engine that can play Morrowind using your own game files.",
+          "url": "https://openmw.org/"
+        },
+        {
+          "name": "Tamriel Rebuilt",
+          "description": "A long-running project that adds the mainland of Morrowind to the game.",
+          "url": "https://www.tamriel-rebuilt.org/"
+        }
+      ]
+    },
+    {
+      "name": "Half-Life 2",
+      "aliases": [],
+      "steamAppIds": [
+        "220"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "halflife2",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/half-life-2"
+        },
+        {
+          "site": "Steam Workshop",
+          "url": "https://steamcommunity.com/app/220/workshop/"
+        }
+      ],
+      "standoutMods": []
+    },
+    {
+      "name": "Half-Life",
+      "aliases": [],
+      "steamAppIds": [
+        "70"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "halflife",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/half-life"
+        }
+      ],
+      "standoutMods": [
+        {
+          "name": "Sven Co-op",
+          "description": "A free co-operative game based on Half-Life, available on Steam.",
+          "url": "https://store.steampowered.com/app/225840/"
+        }
+      ]
+    },
+    {
+      "name": "S.T.A.L.K.E.R.: Call of Pripyat",
+      "aliases": [],
+      "steamAppIds": [
+        "41700"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "stalkercallofpripyat",
+      "sites": [
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/stalker-call-of-pripyat"
+        }
+      ],
+      "standoutMods": [
+        {
+          "name": "S.T.A.L.K.E.R. Anomaly",
+          "description": "A free stand-alone mod built on a modified version of the game's engine.",
+          "url": "https://www.moddb.com/mods/stalker-anomaly"
+        },
+        {
+          "name": "S.T.A.L.K.E.R. G.A.M.M.A.",
+          "description": "A modpack that runs on top of S.T.A.L.K.E.R. Anomaly.",
+          "url": "https://github.com/Grokitach/Stalker_GAMMA"
+        }
+      ]
+    },
+    {
+      "name": "Stardew Valley",
+      "aliases": [],
+      "steamAppIds": [
+        "413150"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "stardewvalley",
+      "sites": [],
+      "standoutMods": [
+        {
+          "name": "Stardew Valley Expanded",
+          "description": "A fan-made expansion that adds characters, locations and events.",
+          "url": "https://www.nexusmods.com/stardewvalley/mods/3753"
+        }
+      ]
+    },
+    {
+      "name": "Minecraft",
+      "aliases": [
+        "Minecraft: Java Edition",
+        "Minecraft Launcher"
+      ],
+      "steamAppIds": [],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "minecraft",
+      "sites": [
+        {
+          "site": "Modrinth",
+          "url": "https://modrinth.com/discover/mods"
+        },
+        {
+          "site": "CurseForge",
+          "url": "https://www.curseforge.com/minecraft"
+        },
+        {
+          "site": "ModDB",
+          "url": "https://www.moddb.com/games/minecraft"
+        }
+      ],
+      "standoutMods": []
+    },
+    {
+      "name": "The Witcher 3: Wild Hunt",
+      "aliases": [],
+      "steamAppIds": [
+        "292030"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "witcher3",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Cyberpunk 2077",
+      "aliases": [],
+      "steamAppIds": [
+        "1091500"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "cyberpunk2077",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Baldur's Gate 3",
+      "aliases": [],
+      "steamAppIds": [
+        "1086940"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "baldursgate3",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "RimWorld",
+      "aliases": [],
+      "steamAppIds": [
+        "294100"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "rimworld",
+      "sites": [
+        {
+          "site": "Steam Workshop",
+          "url": "https://steamcommunity.com/app/294100/workshop/"
+        }
+      ],
+      "standoutMods": []
+    },
+    {
+      "name": "Terraria",
+      "aliases": [],
+      "steamAppIds": [
+        "105600"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "terraria",
+      "sites": [
+        {
+          "site": "Steam Workshop",
+          "url": "https://steamcommunity.com/app/105600/workshop/"
+        }
+      ],
+      "standoutMods": [
+        {
+          "name": "tModLoader",
+          "description": "A free community-made tool on Steam for playing and making Terraria mods.",
+          "url": "https://store.steampowered.com/app/1281930/"
+        }
+      ]
+    },
+    {
+      "name": "Cities: Skylines",
+      "aliases": [],
+      "steamAppIds": [
+        "255710"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "citiesskylines",
+      "sites": [
+        {
+          "site": "Steam Workshop",
+          "url": "https://steamcommunity.com/app/255710/workshop/"
+        }
+      ],
+      "standoutMods": []
+    },
+    {
+      "name": "Mount & Blade II: Bannerlord",
+      "aliases": [],
+      "steamAppIds": [
+        "261550"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "mountandblade2bannerlord",
+      "sites": [
+        {
+          "site": "Steam Workshop",
+          "url": "https://steamcommunity.com/app/261550/workshop/"
+        }
+      ],
+      "standoutMods": []
+    },
+    {
+      "name": "Grand Theft Auto V Legacy",
+      "aliases": [],
+      "steamAppIds": [
+        "271590"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "gta5",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Grand Theft Auto V Enhanced",
+      "aliases": [],
+      "steamAppIds": [
+        "3240220"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "gta5enhanced",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Valheim",
+      "aliases": [],
+      "steamAppIds": [
+        "892970"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "valheim",
+      "sites": [],
+      "standoutMods": []
+    },
+    {
+      "name": "Kerbal Space Program",
+      "aliases": [],
+      "steamAppIds": [
+        "220200"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "kerbalspaceprogram",
+      "sites": [
+        {
+          "site": "Steam Workshop",
+          "url": "https://steamcommunity.com/app/220200/workshop/"
+        }
+      ],
+      "standoutMods": []
+    },
+    {
+      "name": "Hollow Knight",
+      "aliases": [],
+      "steamAppIds": [
+        "367520"
+      ],
+      "gogIds": [],
+      "epicIds": [],
+      "nexusDomain": "hollowknight",
+      "sites": [],
+      "standoutMods": []
+    }
+  ]
+}

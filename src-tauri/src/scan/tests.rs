@@ -70,6 +70,7 @@ fn steam_reads_all_libraries_and_skips_tools_and_partial_installs() {
     manifest(root.path(), 1, "Still downloading", 1026);
     manifest(other.path(), 2, "Update pending ü 日本", 6);
     manifest(other.path(), 3, "Proton Pulse", 4);
+    manifest(other.path(), 3086180, "Proton Voice Files", 4);
     put(
         other.path().join("steamapps/workshop/appworkshop_2.acf"),
         "x",
@@ -195,6 +196,16 @@ fn gog_missing_is_silent_and_corrupt_warns_once() {
 
 #[test]
 fn gog_registry_entries() {
+    let base = TempDir::new().unwrap();
+    let folder = |name: &str| {
+        let path = base.path().join(name);
+        fs::create_dir(&path).unwrap();
+        path.to_str().unwrap().to_owned()
+    };
+    let (z, unnamed) = (folder("Z"), folder("No Name"));
+    put(base.path().join("file"), "x");
+    let file = base.path().join("file").to_str().unwrap().to_owned();
+    let gone = base.path().join("gone").to_str().unwrap().to_owned();
     let entry = |key: &str, pairs: &[(&str, &str)]| gog::RegistryEntry {
         key: key.into(),
         values: pairs
@@ -205,35 +216,39 @@ fn gog_registry_entries() {
     let games = gog::from_registry(&[
         entry(
             "1",
-            &[
-                ("gameName", "Zaklinač"),
-                ("gameID", "1"),
-                ("path", r"C:\GOG\Z"),
-            ],
+            &[("gameName", "Zaklinač"), ("gameID", "1"), ("path", &z)],
         ),
         entry(
             "2",
-            &[("gameName", "DLC"), ("gameID", "2"), ("dependsOn", "1")],
+            &[("gameName", "DLC"), ("path", &z), ("dependsOn", "1")],
         ),
-        entry("3", &[("path", r"C:\GOG Games\No Name"), ("dependsOn", "")]),
+        entry("3", &[("path", &unnamed), ("dependsOn", "")]),
         entry("4", &[]),
+        entry("5", &[("gameName", "Uninstalled"), ("path", &gone)]),
+        entry("6", &[("gameName", "No path")]),
+        entry("7", &[("gameName", "A file"), ("path", &file)]),
     ]);
     let found: Vec<_> = games
         .iter()
         .map(|g| (g.id.as_str(), g.name.as_str()))
         .collect();
     assert_eq!(found, [("gog:1", "Zaklinač"), ("gog:3", "No Name")]);
-    assert_eq!(games[0].install_dir.as_deref(), Some(r"C:\GOG\Z"));
+    assert_eq!(games[0].install_dir.as_deref(), Some(z.as_str()));
 }
 
 #[test]
 fn epic_reads_games_only() {
     let dir = TempDir::new().unwrap();
+    let installed = TempDir::new().unwrap();
+    let location = |app: &str| installed.path().join(app).to_str().unwrap().to_owned();
     let item = |file: &str, app: &str, name: &str, extra: &str| {
+        let path = location(app);
+        fs::create_dir_all(&path).unwrap();
+        let path = path.replace('\\', "\\\\");
         put(
             dir.path().join(file),
             &format!(
-                r#"{{"AppName":"{app}","DisplayName":"{name}","InstallLocation":"/g/{app}"{extra}}}"#
+                r#"{{"AppName":"{app}","DisplayName":"{name}","InstallLocation":"{path}"{extra}}}"#
             ),
         );
     };
@@ -257,6 +272,15 @@ fn epic_reads_games_only() {
     );
     item("d.item", "d", "DLC", r#","MainGameAppName":"a""#);
     item("e.txt", "e", "Not a manifest", "");
+    item("f.item", "f", "Uninstalled", "");
+    fs::remove_dir(location("f")).unwrap();
+    item("g.item", "g", "A file", "");
+    fs::remove_dir(location("g")).unwrap();
+    put(location("g").into(), "x");
+    put(
+        dir.path().join("h.item"),
+        r#"{"AppName":"h","DisplayName":"No location"}"#,
+    );
 
     let result = epic::scan(&[dir.path().into()]);
 
@@ -264,7 +288,7 @@ fn epic_reads_games_only() {
     assert!(result.warnings.is_empty());
     assert_eq!(result.games[0].id, "epic:a");
     assert_eq!(result.games[0].store, Store::Epic);
-    assert_eq!(result.games[0].install_dir.as_deref(), Some("/g/a"));
+    assert_eq!(result.games[0].install_dir, Some(location("a")));
     assert_eq!(result.games[0].launcher, None);
 }
 
@@ -274,9 +298,10 @@ fn epic_missing_is_silent_and_corrupt_warns_once() {
     assert_silent(epic::scan(&[dir.path().join("nope")]));
     put(dir.path().join("a.item"), "{\"AppName\":");
     put(dir.path().join("b.item"), "{}");
+    let path = dir.path().to_str().unwrap().replace('\\', "\\\\");
     put(
         dir.path().join("c.item"),
-        r#"{"AppName":"c","DisplayName":"Fine"}"#,
+        &format!(r#"{{"AppName":"c","DisplayName":"Fine","InstallLocation":"{path}"}}"#),
     );
 
     let result = epic::scan(&[dir.path().into()]);

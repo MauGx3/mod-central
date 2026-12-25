@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::{folder_name, game, text, Problems};
 use crate::model::{InstalledGame, ScanResult, Store};
@@ -11,7 +11,8 @@ pub struct RegistryEntry {
     pub values: HashMap<String, String>,
 }
 
-/// Games in GOG's registry entries. Entries that depend on another game are DLC.
+/// Games in GOG's registry entries. Entries that depend on another game are DLC,
+/// and ones without an install folder are left over from an uninstall.
 #[cfg_attr(not(any(windows, test)), allow(dead_code))]
 pub fn from_registry(entries: &[RegistryEntry]) -> Vec<InstalledGame> {
     entries
@@ -24,10 +25,10 @@ pub fn from_registry(entries: &[RegistryEntry]) -> Vec<InstalledGame> {
             if value("dependsOn").is_some() {
                 return None;
             }
-            let path = value("path");
-            let name = value("gameName").or_else(|| path.and_then(folder_name))?;
+            let path = value("path").filter(|path| Path::new(path).is_dir())?;
+            let name = value("gameName").or_else(|| folder_name(path))?;
             let id = value("gameID").unwrap_or(&entry.key);
-            Some(game(Store::Gog, id, name, path.map(String::from)))
+            Some(game(Store::Gog, id, name, Some(path.into())))
         })
         .collect()
 }

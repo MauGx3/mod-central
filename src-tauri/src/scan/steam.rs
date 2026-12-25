@@ -87,8 +87,8 @@ pub fn scan(roots: &[PathBuf]) -> ScanResult {
 
 /// Things Steam installs that are not games.
 fn is_tool(id: u32, name: &str) -> bool {
-    // Steamworks Common Redistributables and SteamVR.
-    if matches!(id, 228980 | 250820) || name.starts_with("Steam Linux Runtime") {
+    // Steamworks Common Redistributables, SteamVR and Proton Voice Files.
+    if matches!(id, 228980 | 250820 | 3086180) || name.starts_with("Steam Linux Runtime") {
         return true;
     }
     name.strip_prefix("Proton ").is_some_and(|rest| {

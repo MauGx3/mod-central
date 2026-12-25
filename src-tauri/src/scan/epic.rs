@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -42,7 +42,7 @@ pub fn scan(roots: &[PathBuf]) -> ScanResult {
     problems.finish("Epic", games)
 }
 
-/// `None` for incomplete installs, DLC and things that are not games.
+/// `None` for incomplete or removed installs, DLC and things that are not games.
 fn parse(item: &Value, id: &str) -> Option<InstalledGame> {
     let incomplete = item.get("bIsIncompleteInstall").and_then(Value::as_bool) == Some(true);
     let dlc = text(item, "MainGameAppName").is_some_and(|main| main != id);
@@ -53,7 +53,8 @@ fn parse(item: &Value, id: &str) -> Option<InstalledGame> {
     if incomplete || dlc || not_game {
         return None;
     }
-    let dir = text(item, "InstallLocation");
-    let name = text(item, "DisplayName").or_else(|| dir.and_then(folder_name))?;
-    Some(game(Store::Epic, id, name, dir.map(String::from)))
+    // Epic leaves manifests behind after an uninstall.
+    let dir = text(item, "InstallLocation").filter(|dir| Path::new(dir).is_dir())?;
+    let name = text(item, "DisplayName").or_else(|| folder_name(dir))?;
+    Some(game(Store::Epic, id, name, Some(dir.into())))
 }

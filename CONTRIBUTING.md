@@ -1,5 +1,7 @@
 # Contributing
 
+Contributions are under the [MIT licence](LICENSE).
+
 ## Suggest a mod or a game
 
 Open an issue with the "Suggest a mod" template, or edit `catalogue/games.json` yourself and open a pull request.
@@ -59,3 +61,9 @@ Store ids must be unique. Two entries may share a name or alias, such as a game 
 node scripts/validate-catalogue.mjs
 node --test scripts/validate-catalogue.test.mjs
 ```
+
+## Releasing
+
+1. Set the new version in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`, then merge.
+2. Push a tag on the merged commit: `v0.1.0-beta.N` for a beta, or `v0.1.0` for a full release. The tag must match the version.
+3. When the Release workflow finishes, check the draft release and publish it.

@@ -64,6 +64,10 @@ cargo test
 
 Open an issue with the "Suggest a mod" template, or edit `catalogue/games.json` and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Licence
+
+[MIT](LICENSE).
+
 ## Affiliation
 
 Mod Central is not affiliated with or endorsed by Nexus Mods, ModDB, Modrinth, CurseForge, Valve, Steam, GOG, Epic Games, Heroic, Lutris, or any game publisher or mod team. Names and trademarks belong to their owners.

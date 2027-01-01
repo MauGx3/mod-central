@@ -34,7 +34,7 @@ jobs:
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy
+          components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
@@ -43,6 +43,8 @@ jobs:
       - run: npm run validate:catalogue
       # The Rust build reads dist/, so this comes before cargo.
       - run: npm run build
+      - run: cargo fmt --all --check
+        working-directory: src-tauri
       - run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: src-tauri
       - run: cargo test --locked

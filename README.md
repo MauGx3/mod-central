@@ -56,6 +56,7 @@ npm run build
 npm run validate:catalogue
 node --test scripts/validate-catalogue.test.mjs
 cd src-tauri
+cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 ```

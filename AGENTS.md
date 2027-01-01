@@ -12,13 +12,17 @@ and orchestrator rules in
 
 ## Pilot roles
 
-- **Factorio** is the coordinator: it writes tickets using
-  [the ticket template](docs/agent/ticket-template.md), reviews diffs and proofs,
-  and owns [the ledger](docs/agent/ledger.md). Factorio never writes production code.
-- **Builder** takes one ticket at a time on one branch created from `main`, reads the
-  repository before changing anything, and opens a draft PR against `main` with proof.
-  Builder stays within the ticket's outcome, allowed files, constraints and budget.
-  If blocked, Builder parks the ticket with clear notes instead of looping.
+- **Factorio**: coordinator; triages requests, owns [the ledger](docs/agent/ledger.md),
+  batches human approvals, never writes production code.
+- **Planner**: writes specs and self-contained, verified ticket briefs from `main`
+  using [the ticket template](docs/agent/ticket-template.md).
+- **Builder**: takes one ticket at a time on an isolated branch from `main`, reads the
+  repo first, opens a draft PR with proof; stays within outcome, allowed files,
+  constraints, and budget; parks with notes if blocked.
+- **QA**: independently verifies tests, CI, and UI/screenshot proof against
+  acceptance criteria (no proof, no merge).
+- **Reviewer**: performs a fresh-context diff audit against allowed files,
+  product invariants, security, and edge cases.
 
 Tickets remain Factorio's briefs unless a ticket allows committing a copy to the repo.
 
@@ -57,6 +61,7 @@ npm ci
 npm test
 npm run validate:catalogue
 npm run build
+cargo fmt --manifest-path src-tauri/Cargo.toml --all --check
 cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 ```
